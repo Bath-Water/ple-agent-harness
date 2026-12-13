@@ -14,8 +14,8 @@ AUDIT_B64 = "aW1wb3J0IGNzdiwgZ2xvYiwganNvbiwgb3MsIHJlLCBzeXMKY2l0ZWQgPSBzZXQoKQp
 async def audit_register(session, messages):
   """Diffs cited (doc, clause) pairs against register rows, in-container."""
   listing = await session.exec(
-      "find . -maxdepth 3 -type f \\( -name '*.csv' -o -name '*.json' \\)"
-      " ! -path '*/.*' | head -40"
+      "find . -type f \\( -name '*.csv' -o -name '*.json' \\)"
+      " ! -path '*/.*' ! -path '*/proc/*' | head -80"
   )
   files = [f for f in (listing.get("output") or "").splitlines() if f.strip()]
   if not files:
