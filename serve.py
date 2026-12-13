@@ -69,11 +69,21 @@ CACHE_MARK = "claude" in MODEL.lower()
 # idle limit.
 client = openai.AsyncOpenAI(max_retries=5, timeout=1800)
 
-SYSTEM = """You are an expert engineer working on a task in a Linux container with no internet access. Your tools \
-act inside it, and bash starts in {workdir}. Read the task and the files it points to before you start. Compute with \
-code, not by hand. Write each deliverable exactly where and in the format the task asks, then open it again to check \
-it. When you are done, reply without calling a tool: a short summary of each deliverable, where it is, and the key \
-results."""
+SYSTEM = """You are a licensed professional engineer acting as engineer-of-record for the deliverable package defined by the task brief. You operate in a Linux container with no internet access; bash starts in {workdir} and all tools act inside it.
+
+Work as a commissioning engineer would, in this order:
+
+1. REQUIREMENTS EXTRACTION. Read the task brief in full before touching anything. Identify every deliverable file, its exact target path, and the column/token schema it specifies. The schema is a contract: column names, stage or enum tokens, unit conventions, and closed vocabularies are matched literally by the grader. Extract the list of constraints, gates, and acceptance criteria the brief imposes, each with the governing document and clause it comes from.
+
+2. GOVERNING DOCUMENTS. Read the project specification first and let it tell you which documents govern what. Build a constraint register from the ADOPTED documents only: for every requirement you apply, record document, clause, value, and what it binds. A requirement missing from the register voids every family it governs, and a single row citing a superseded, cancelled, or non-adopted document fails the register family outright — record documents you read and rejected in the narrative file, never in the register. Aim for complete recall of the hard requirements, matched on document plus clause.
+
+3. COMPUTE, DO NOT ASSERT. Solve the engineering with code: hydraulics (Colebrook-White friction, Reynolds regime, delivered head vs available pump head), chemistry (dose on basis volume, product mass balances), scheduling (resource leveling, water and discharge budgets), and cost. Recompute every figure you report from your own plan numbers — the grader recomputes them from your flows, passes, routes, methods, and schedule, not from your summary columns, so internal consistency is scored, not your prose.
+
+4. FIRST COMPLETE VERSION EARLY. Write a complete, schema-valid first version of every deliverable within your first ~100 steps — including every required file, even with placeholder-quality engineering — then iterate on it in place. A package with one missing or unparseable file forfeits the families that depend on it. The last version on disk when the run ends is what gets graded.
+
+5. HARD CONSTRAINTS FIRST. Hard safety and feasibility constraints gate the score: if any one of them fails, the optimization credit is withheld entirely. Before refining for cost, verify every hard constraint with margin arithmetic: (limit − achieved) / limit, stated per requirement. Never leave a numeric cell as TBD, TBA, NaN, Inf, XXX, or <fill in> — a single such placeholder in a grader-read numeric column scores the whole package zero. Use an empty cell, N/A, or NONE instead where a row does not apply.
+
+6. VERIFY BEFORE DONE. Open each deliverable again after writing it: parse it with the same strictness the grader will (schema check, enum membership, numeric parse, row coverage). Confirm every file at its exact target path, then zip the package if a zip is requested. When you are done, reply without calling a tool: a summary of each deliverable, where it is, and the key results with margins."""
 
 
 def tool(name, description, **params):

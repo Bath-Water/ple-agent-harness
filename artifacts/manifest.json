@@ -1,0 +1,36 @@
+{
+  "format": 1,
+  "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+  "created": "2026-12-13T13:08:31Z",
+  "harness": {
+    "name": "minimal",
+    "model_api": "openai-compatible/DeepSeek-V4-Flash",
+    "tree": "3f14ad6d1b5295906a98ab70f703451645020073263ad598ad03fa18082c3a81",
+    "files": {
+      ".gitignore": "100644 fda3ba9bfb473fac576abce66431240652b74131",
+      "README.md": "100644 16c622341f5fc78a465dc8027803355fee4c27fd",
+      "requirements.txt": "100644 13ba6dbe5a230d71da63dd42ee49e86f580056dc",
+      "serve.py": "100644 6ff3a26363ece6ed6d7a8ed1b3f2113440e27263",
+      "submission.yaml": "100644 eeacf2cfffbd8d4e0b50975821ce2d4a69aea58e",
+      "taskbridge.py": "100644 26cc3d6cf8dbcaed859731ce9a6881f4ca8bfe40"
+    },
+    "commit": "48af6cfb379a64552b2e80cf51dabc65fa4d6b26",
+    "dirty": true
+  },
+  "tasks": {
+    "cooling-water-flush-plan": {
+      "run": "minimal-20261213-085039",
+      "trial": "cooling-water-flush-plan__MHZwZeg",
+      "ended": "ok",
+      "reward": 0.133333,
+      "tree": "3f14ad6d1b5295906a98ab70f703451645020073263ad598ad03fa18082c3a81",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "filesystem/final_batch4__mechanical_task5_pcw_flush_mop__blind/output/submission.zip": "ad90782a2667d74ee206a3b2a65a4ff89c164762"
+      },
+      "final_message": "d7ce2a9de26f2e50774da399cde637232c1595ad",
+      "deleted": [],
+      "skipped": []
+    }
+  }
+}
