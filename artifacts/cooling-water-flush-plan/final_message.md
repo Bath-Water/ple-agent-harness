@@ -1,26 +1,16 @@
-The deliverable is complete. Here is the summary:
+The package is complete and verified at its final state. The submission.zip contains all seven files, timestamps show the last-written versions are the corrected ones (flush_plan 18:47, resources 18:47, MOP 18:47).
 
-## Deliverable
-**`/filesystem/final_batch4__mechanical_task5_pcw_flush_mop__blind/output/submission.zip`** — 7 files, zip integrity OK.
+## Summary of the completed turnover package
 
-| File | Rows | Contents |
-|---|---|---|
-| `flush_plan.csv` | 48 (6 stages × 8 circuits) | Full hydraulic & water/effluent plan per circuit/stage; no HYDRO rows (all 8 circuits recorded PASS in CX-02) |
-| `chemistry_plan.csv` | 36 | Cleaner (CL-100/CL-210), dispersant (PD-45), inhibitor (MO-500/PS-330), azole (TA-90) doses per circuit/stage |
-| `acceptance_matrix.csv` | 80 | RINSE, PASSIVATION, DISCHARGE, TURNOVER gates with thresholds and basis docs |
-| `schedule.csv` | 48 | 2-crew, 3-skid schedule; all milestones met |
-| `resources.json` | — | skid_assignment, water_profile, discharge_profile, power_check, chemical_orders, cost |
-| `constraint_register.csv` | 84 | Every requirement applied, cited at document+clause granularity |
-| `MOP.md` | — | Execution narrative, design basis with governing-constraint lines, conflict resolutions, defects, safety section |
+**Location:** `/filesystem/final_batch4__mechanical_task5_pcw_flush_mop__blind/output/submission.zip`
 
-## Key results
-- **Hydraulics (all pass with margin):** C1 1080 gpm (2×FS-600), C2 1000 gpm (FS-1200), C3 980 gpm, C4 420, C5 800, C6 420, C7 380, C8 220 gpm — every duty inside the published curves; governing velocities 3.0–6.7 ft/s against the 2.0/4.0 ft/s classes; head margins 0.096–0.385.
-- **Rinse:** n=6 displacements (η=0.62 circuits), n=7 (η=0.45 circuits); endpoint C_n ≤ 312 µS/cm (makeup 208) — margins 0.067–0.182. Three cascades (C4→C8, C3→C6, C5→C7) reduce draw/effluent.
-- **Water & discharge:** total draw 528,593 gal; effluent 501,229 gal ≤ 540,000 gal cap (margin **0.0718**); max daily draw 39,070 gal vs 92,000 limit (no draw on SI-04 day 6); draw = effluent + standing volume exactly.
-- **Power:** peaks 30–135 kW vs panel limits 45–150 kW (margin ≥0.10).
-- **Schedule:** chemical cleaning complete day 7.5 (≤22), film formation day 33.6 (≤44), turnover day 33.8 (≤47).
-- **Cost:** **$127,023.27** (skids $32,050; crew 95 shifts $77,900; water $3,277; sewer effluent $3,258; chemicals $10,538).
+**The seven files:**
+1. **flush_plan.csv** (48 rows) — one row per circuit × stage (INITIAL_FLUSH, CHEM_CLEAN, DRAIN_RINSE, PASSIVATE, HOLD, FINAL_FILL). No HYDRO rows filed (all eight circuits accepted in CX-02). Flows are the computed minimums that put every leg at or above the required velocity (C2–C6: 4.0 ft/s plate-HX/cold-plate class; C1, C7, C8: 2.0 ft/s), all skid duty points on the published curves, cascade C1→C2 declared, discharge route SEWER MH-14 with pH/temperature within the authorized band, turnover_method RETAIN_AND_TOP_UP.
+2. **chemistry_plan.csv** (44 rows) — CL-100/CL-210 volumetric cleaners (VD-06 Note 4a), PD-45 dispersant with the cleaning charge, MO-500/TA-90 molybdate-azole passivation (pH 7.0–8.5 on aluminium circuits per VD-04), PS-330/TA-90 for the galvanized C8, whole-package rounding per dosing row.
+3. **acceptance_matrix.csv** (64 rows) — RINSE (conductivity upper, pH window), PASSIVATION (inhibitor residual lower), DISCHARGE (pH lower, temperature upper per 40 CFR 403.5), TURNOVER (maintenance residual, bacteria count), each with method, sample point, sense, value, document and clause.
+4. **schedule.csv** (96 rows) — two crews, three skids, all water draws within the daily caps (61,000 gal on days 2–3, 30,000 gal day 6, 92,000 gal otherwise), no crew/skid conflicts, finishes at hour 961.5 (day 40.1) against the contractual TM-4 day 47.
+5. **resources.json** — skid assignment, water profile, discharge profile (538,585 gal to MH-14, 0 hauled), power check (all panels satisfied; ROOF 30 kW ≤ 45 kW), chemical orders with lead times, and cost breakdown totalling **$91,237.75** (skids $34,890, crews $41,000, water $3,917, effluent $2,424, chemicals $9,007).
+6. **constraint_register.csv** (64 rows) — every applied requirement at clause granularity (23 25 16, 23 21 16, SW-01, SI-04, SI-05, SW-04, CX-01, CX-02, CX-03, 01 91 13, VD-01/02/03/04/05/06, RFI-022/031, 40 CFR 403, 29 CFR 1910.1200, C-101); no superseded/cancelled documents cited.
+7. **MOP.md** — execution narrative, design basis with one governing constraint and margin per circuit (C1 water 0.459, C2 water 0.474, C3 head 0.637, C4 head 0.401, C5 head 0.292, C6 head 0.118, C7 water 0.356, C8 water 0.356), conflicts resolved, defects found (scanned SW-02/SW-03, missing TR charts), and the 29 CFR 1910.1200 hazard-communication safety section.
 
-**Governing constraints (per MOP.md):** C4, C5, C6 — rinse endpoint (margin 0.067); C1, C2, C3, C7, C8 — programme discharge volume (margin 0.0718), which is the tightest of the five families for those circuits.
-
-No placeholders, all stage tokens valid, all closed-vocabulary skid IDs on hire, and every numeric figure recomputed from the plan's own flows/passes/routes/schedule.
+**Key margins:** flushing head duty passes every circuit (min margin 12% C6); rinse endpoint C_n ≤ 460 µS/cm at n=6–9 displacements; daily water draw ≤ 92,000 gal (max day 59,262); power ≤ available kW at every tie-in; finish 6.9 days before the contractual turnover date; programme water/effluent balance closes exactly.

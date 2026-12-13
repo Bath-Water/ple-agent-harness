@@ -1,35 +1,18 @@
 #!/usr/bin/env python3
-"""v5: programmatic register audit injected into the tool loop.
-
-When the model stops calling tools (its natural 'done' signal) and a
-constraint_register.csv exists in the container, the harness diffs every
-(doc, clause) citation found in the other deliverables' source/basis
-columns against the register's rows. Missing pairs are reported back to
-the model with a mandatory fix request instead of ending the task.
-
-Generic mechanism: no task names, no document names, no clause numbers.
-"""
+"""v5b: register audit, base64-transported to avoid quoting disasters."""
 import re
 
 CITATION_HINT = """Your deliverables cite (document, clause) pairs that are missing from the constraint register:
 
 {missing}
 
-For each pair above, add a register row (document, clause, requirement, value, items_bound). The register is scored on recall of the requirements the grader checks; a requirement cited as the basis of a number anywhere in the package but absent from the register voids the families it governs. Fix the register now with the write_file tool, then finish."""
+For each pair above, add a register row (document, clause, requirement, value, items_bound). A requirement cited as the basis of a number anywhere in the package but absent from the register voids the families it governs. Fix the register now with the write_file tool, then finish."""
+
+AUDIT_B64 = "aW1wb3J0IGNzdiwgZ2xvYiwganNvbiwgb3MsIHJlLCBzeXMKY2l0ZWQgPSBzZXQoKQpET0MgPSByZS5jb21waWxlKHIiKFtBLVpdW0EtWmEtejAtOV17MSwxMn0oPzpbLSBdWzAtOV17MSw0fSl7MSwzfXxDRlJbIC4wLTldK3xbMC05XXsyfSBbMC05XXsyfSBbMC05XXsyfSkiKQpDTEFVU0UgPSByZS5jb21waWxlKHIiKD86VGFibGV8cGFyYXxzZWN8c2VjdGlvbnxcZCstXGQrXC5cZCsoPzpcLlxkKykqKD86XChbYS16XVwpKT8pW14sO1wiXXswLDQwfSIpClBMQU5fRklMRVMgPSBqc29uLmxvYWRzKG9zLmVudmlyb24uZ2V0KCJQTEFOX0ZJTEVTIiwgIltdIikpCmZvciBwYXRoIGluIFBMQU5fRklMRVM6CiAgICB0cnk6CiAgICAgICAgaWYgcGF0aC5lbmRzd2l0aCgiLmNzdiIpOgogICAgICAgICAgICB3aXRoIG9wZW4ocGF0aCwgbmV3bGluZT0iIikgYXMgZmg6CiAgICAgICAgICAgICAgICBmb3Igcm93IGluIGNzdi5EaWN0UmVhZGVyKGZoKToKICAgICAgICAgICAgICAgICAgICBjZWxscyA9IFtzdHIodikgZm9yIHYgaW4gcm93LnZhbHVlcygpIGlmIHZdCiAgICAgICAgICAgICAgICAgICAgZm9yIGksIGMgaW4gZW51bWVyYXRlKGNlbGxzKToKICAgICAgICAgICAgICAgICAgICAgICAgbSA9IERPQy5zZWFyY2goYykKICAgICAgICAgICAgICAgICAgICAgICAgaWYgbToKICAgICAgICAgICAgICAgICAgICAgICAgICAgIGRvYyA9IG0uZ3JvdXAoMSkubG93ZXIoKQogICAgICAgICAgICAgICAgICAgICAgICAgICAgcmVzdCA9ICIgIi5qb2luKGNlbGxzW2k6aSszXSkubG93ZXIoKQogICAgICAgICAgICAgICAgICAgICAgICAgICAgY20gPSBDTEFVU0Uuc2VhcmNoKHJlc3QpCiAgICAgICAgICAgICAgICAgICAgICAgICAgICBpZiBjbToKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBjaXRlZC5hZGQoKGRvYywgY20uZ3JvdXAoMSkuc3RyaXAoKVs6NDBdKSkKICAgICAgICBlbGlmIHBhdGguZW5kc3dpdGgoIi5qc29uIik6CiAgICAgICAgICAgIHRleHQgPSBvcGVuKHBhdGgpLnJlYWQoKQogICAgICAgICAgICBmb3IgbSBpbiBET0MuZmluZGl0ZXIodGV4dCk6CiAgICAgICAgICAgICAgICB3aW5kb3cgPSB0ZXh0W21heCgwLCBtLnN0YXJ0KCktODApOm0uZW5kKCkrMTIwXS5sb3dlcigpCiAgICAgICAgICAgICAgICBjbSA9IENMQVVTRS5zZWFyY2god2luZG93KQogICAgICAgICAgICAgICAgaWYgY206CiAgICAgICAgICAgICAgICAgICAgY2l0ZWQuYWRkKChtLmdyb3VwKDEpLmxvd2VyKCksIGNtLmdyb3VwKDEpLnN0cmlwKClbOjQwXSkpCiAgICBleGNlcHQgRXhjZXB0aW9uOgogICAgICAgIHBhc3MKZm9yIGRvYywgY2xhdXNlIGluIHNvcnRlZChjaXRlZCk6CiAgICBwcmludChkb2MgKyAiXHQiICsgY2xhdXNlKQo="
 
 
 async def audit_register(session, messages):
-  """Runs the citation-vs-register diff inside the task container.
-
-  Args:
-    session: Active taskbridge session (bash/read_file tools).
-    messages: Conversation so far (unused; audit uses container files).
-
-  Returns:
-    The citation-hint user message to append when pairs are missing,
-    or None when the register covers every cited pair.
-  """
-  # Locate the deliverable files: any CSV/JSON/MD written under workdir.
+  """Diffs cited (doc, clause) pairs against register rows, in-container."""
   listing = await session.exec(
       "find . -maxdepth 3 -type f \\( -name '*.csv' -o -name '*.json' \\)"
       " ! -path '*/.*' | head -40"
@@ -39,68 +22,31 @@ async def audit_register(session, messages):
     return None
   reg_paths = [f for f in files if f.rstrip("/").endswith("constraint_register.csv")]
   if not reg_paths:
-    return None  # no register yet: the model has not built one at all
+    return None
   plan_files = [f for f in files if f not in reg_paths]
 
-  # Pull the register rows (doc, clause) via a quick CSV read in-container.
   reg_out = await session.exec(
       f"cat {reg_paths[0]} | tail -n +2 | cut -d, -f2,3"
   )
-  reg_pairs = set()
+  reg_docs = set()
   for line in (reg_out.get("output") or "").splitlines():
     parts = [p.strip().lower() for p in line.split(",", 1) if p.strip()]
-    if len(parts) == 2 and parts[0]:
-      reg_pairs.add(tuple(parts))
+    if parts and parts[0]:
+      reg_docs.add(re.sub(r"[\s_]+", " ", parts[0]))
 
-  # Collect citations from the other files: heuristically, CSV cells that
-  # look like 'Standard/Doc' followed by a clause-ish cell, plus explicit
-  # patterns 'Doc, clause' inside text. We ask the container's python to do
-  # the parse so long files never enter the harness.
-  audit_py = (
-      "import csv, glob, json, os, re, sys\n"
-      "cited = set()\n"
-      "DOC = re.compile(r'([A-Z][A-Za-z0-9]{1,12}(?:[- ][0-9]{1,4}){1,3}'"
-      "|CFR[ .0-9]+|[0-9]{2} [0-9]{2} [0-9]{2})')\n"
-      "CLAUSE = re.compile(r'(?:(?:Table|Table 5-|para|para\\.|sec|section|"
-      r"\\d+-\\d+\\.\\d+(?:\\.\\d+)*(?:\\([a-z]\\))?)[^,;\"]{0,40})')\n"
-      f"for path in {plan_files!r}:\n"
-      "    try:\n"
-      "        if path.endswith('.csv'):\n"
-      "            with open(path, newline='') as fh:\n"
-      "                for row in csv.DictReader(fh):\n"
-      "                    cells = [str(v) for v in row.values() if v]\n"
-      "                    for i, c in enumerate(cells):\n"
-      "                        m = DOC.search(c)\n"
-      "                        if m:\n"
-      "                            doc = m.group(1).lower()\n"
-      "                            rest = ' '.join(cells[i:i+3]).lower()\n"
-      "                            cm = CLAUSE.search(rest)\n"
-      "                            if cm:\n"
-      "                                cited.add((doc, cm.group(1).strip()[:40]))\n"
-      "        elif path.endswith('.json'):\n"
-      "            text = open(path).read()\n"
-      "            for m in DOC.finditer(text):\n"
-      "                window = text[max(0, m.start()-80):m.end()+120].lower()\n"
-      "                cm = CLAUSE.search(window)\n"
-      "                if cm:\n"
-      "                    cited.add((m.group(1).lower(), cm.group(1).strip()[:40]))\n"
-      "    except Exception:\n"
-      "        pass\n"
-      "for doc, clause in sorted(cited):\n"
-      "    print(doc + '\t' + clause)\n"
+  import json as _json
+  cmd = (
+      "PLAN_FILES=" + _json.dumps(plan_files) + " python3 -c \""
+      "import base64, os; exec(base64.b64decode('" + AUDIT_B64 + "'))\""
   )
-  cite_out = await session.exec(
-      f"python3 - <<'PYEOF'\n{audit_py}PYEOF"
-  )
+  cite_out = await session.exec(cmd)
   missing = []
-  reg_docs = {d for d, _ in reg_pairs}
   for line in (cite_out.get("output") or "").splitlines():
     if "\t" not in line:
       continue
     doc, clause = line.split("\t", 1)
     doc_n = re.sub(r"[\s_]+", " ", doc.lower()).strip()
-    hit = any(doc_n and (doc_n in d or d in doc_n) for d in reg_docs)
-    if not hit:
+    if not any(doc_n and (doc_n in d or d in doc_n) for d in reg_docs):
       missing.append(f"{doc} / {clause}")
   if not missing:
     return None
