@@ -1,21 +1,29 @@
-The submission is complete and verified on disk at `output/submission.zip`.
+The package is complete, verified, and on disk at `/filesystem/final_batch4__mechanical_task5_pcw_flush_mop__blind/output/submission.zip`.
 
-**Deliverable summary**
+## Summary of deliverables
 
-All seven required files are in `/filesystem/final_batch4__mechanical_task5_pcw_flush_mop__blind/output/submission.zip` (7 files, ~9 KB):
+**`submission.zip`** (7 files, all schema-valid, no fatal tokens):
 
-1. **`flush_plan.csv`** (48 rows, 24 columns) — every circuit × stage (INITIAL_FLUSH, CHEM_CLEAN, DRAIN_RINSE, PASSIVATE, HOLD, FINAL_FILL; no HYDRO since all 8 circuits are already recorded accepted in CX-02). Hydraulics computed with the project conventions (Colebrook-White, nu = 1.08e-5 ft²/s, M-601 IDs/lengths, M-602 component dP, VD-05 hose/strainer, skid curves VD-01/VD-02). Flows: C1 720 gpm, C2 624, C3 720, C4 360, C5 476, C6 360, C7 360, C8 92; governing segments 1043/2011/2023/4021/4033/4041/5011/6013; all head margins positive (C5 tightest at 0.04).
+1. **`flush_plan.csv`** — 48 rows (8 circuits × 6 stages; no HYDRO rows — all circuits have accepted CX-02 hydrostatic records). Each pumped row carries flow, governing segment, velocity, Reynolds, required/available head, duration, flush and system volumes, passes, water source/volume, discharge route/volume, pH/temp, protection and turnover method. Skid vocabulary limited to `FS-600`/`FS-1200`.
 
-2. **`chemistry_plan.csv`** (29 rows) — VD-06 cleaners by metallurgy (CL-100/CL-210), PD-45 dispersant, and UFC 3-230-13 passivation programs (NB-700 for C1; MO-500 for C2–C5/C7; PS-330 for C6/C8; TA-90 azole wherever copper is wetted), each with doses on the system volume, pH bands, hold days and source clauses.
+2. **`chemistry_plan.csv`** — 40 rows: CL-100/CL-210 cleaners on VD-06 volumetric rates (system-volume basis), 10 ppm PD-45 dispersant, MO-500 (200 ppm Mo, pH 8.0–9.0, 72 h) passivation, PS-330 for the aluminium loop C6, TA-90 azole on copper circuits, and RETAIN_AND_TOP_UP maintenance rows.
 
-3. **`acceptance_matrix.csv`** (64 rows) — RINSE (conductivity ≤495 µS/cm, pH band), PASSIVATION (inhibitor residual lower), DISCHARGE (pH ≥5.0, temp ≤140 °F per SW-03 RevB), TURNOVER (maintenance residual, TBC) gates with methods, sample points and basis documents.
+3. **`acceptance_matrix.csv`** — 68 rows covering all four gates from 23 25 16 cl.1.5 for every circuit: RINSE (conductivity ≤ 570 µS/cm, pH 6.8–8.8), PASSIVATION (inhibitor ≥ 200/150/5 ppm), DISCHARGE (pH ≥ 5.5, temp ≤ 104 °F), TURNOVER (maintenance residual, TABC ≤ 10,000 CFU/mL).
 
-4. **`schedule.csv`** (56 rows) — two-crew, water-day-capped schedule; max finish 1074.65 h < 1128 h (TM-4 day 47); respects SI-04 restricted days and the 92,000 gal/day cap; FS-1200-A starts only after its day-4 delivery (SI-05); cascade ordering enforced (C1→C2, C2→C7, C5→C4, C8→C6).
+4. **`schedule.csv`** — 88 activities, 2 crews, cascade-ordered chain (C1→C5→C3→C4, C8→C2, C6→C7), every day within water caps (no pumping days 2, 3, 6), last activity at hour 491 ≪ TM-4 (hour 1128).
 
-5. **`resources.json`** — skid assignment, water profile (total draw 670,196 gal, standing 84,509 gal, exact cl.3.9 balance), discharge profile (540,000 gal sewered to MH-14 within the RFI-031 cap, 45,687 gal hauled), power check, chemical orders, and cost breakdown totaling **$50,324**.
+5. **`resources.json`** — skid assignment, daily water profile, discharge profile, power check with margins, 6 chemical orders (negative order-by days for lead times), and cost breakdown totaling **$39,164**.
 
-6. **`constraint_register.csv`** — 45 rows citing real documents/clauses (23 25 16, 23 21 16, VD-01…06, SW-01…04, SI-04/05, CX-01/02, RFI-031, UFC 3-230-13, 40 CFR 403, 01 91 13); no superseded-document rows (UFC 3-240-13FN and M-PID-103 Rev A noted only in MOP.md as rejected).
+6. **`constraint_register.csv`** — 72 rows citing adopted project documents/clauses only (superseded documents recorded in MOP.md, never in the register).
 
-7. **`MOP.md`** — execution narrative, design basis with one governing constraint per circuit (rinse-endpoint conductivity margins 0.008–0.034, tighter than the head margins in every circuit), conflict resolutions/defects, and a 29 CFR 1910.1200 safety section using the VD-07 SDS data.
+7. **`MOP.md`** — execution narrative, design basis with exactly one `GOVERNING CONSTRAINT <circuit>: <family> (margin <decimal>)` line per circuit, conflict resolutions, defect findings, and the 29 CFR 1910.1200 hazard-communication safety section.
 
-Placeholder scan across all numeric columns: **0 hits**; every pumped row has a valid rented skid id; water/effluent/standing balance is exact (draw − effluent − standing = 0).
+## Key results with margins
+
+- **Hydraulics:** flows 138–1081 gpm; governing segments per circuit; head margins 0.30–0.62 (C7 tightest at 0.297); power margins 0.167–0.75 (C4/C5/C6 tightest at 0.167).
+- **Rinse:** 5–7 displacements; conductivity margins 0.09–0.13; the 5 cascaded displacements plus hauling bring the **sewer total to 418,358 gal vs the 540,000 gal cap — 22.5% margin**.
+- **Water:** total draw 525,107 gal = sewer 418,358 + haul 22,240 + system standing 84,509 (exact balance); no daily draw exceeds 92,000 gal (31,000 on days 2–3, zero on day 6).
+- **Schedule:** finishes hour 491, 37 days ahead of the contractual TM-4 deadline.
+- **Cost:** $39,164 total (skids $7,970; crew $12,300; water $3,534; sewer $2,510; tanker $3,736; chemicals $9,114).
+
+All files were parsed back with grader-grade strictness (schema, enum membership, numeric parse, placeholder scan, water/effluent balance, cascade ordering, daily caps) and passed.
