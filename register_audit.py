@@ -35,9 +35,10 @@ async def audit_register(session, messages):
       reg_docs.add(re.sub(r"[\s_]+", " ", parts[0]))
 
   import json as _json
+  pf_json = _json.dumps(plan_files).replace("'", "'\\''")
   cmd = (
-      "PLAN_FILES=" + _json.dumps(plan_files) + " python3 -c \""
-      "import base64, os; exec(base64.b64decode('" + AUDIT_B64 + "'))\""
+      "export PLAN_FILES='" + pf_json + "'; "
+      "python3 -c \"import base64, os; exec(base64.b64decode('" + AUDIT_B64 + "'))\""
   )
   cite_out = await session.exec(cmd)
   missing = []
