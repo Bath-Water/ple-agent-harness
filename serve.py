@@ -27,6 +27,8 @@ import re
 import openai
 import taskbridge
 
+import register_audit
+
 MODEL = os.environ["MODEL_NAME"]
 # The model's highest reasoning level: max for Claude, GLM, GPT-6 and
 # DeepSeek-V4, high for the others (Gemini refuses max). REASONING_EFFORT
@@ -36,6 +38,7 @@ EFFORT = os.environ.get("REASONING_EFFORT") or (
     "max" if any(m in MODEL.lower() for m in MAX_EFFORT_MODELS) else "high"
 )
 WRAP_UP_SEC = 240  # ask for the summary this long before the time limit
+AUDIT_NOTE = {"role": "user", "content": "AUDIT_DONE"}
 WRAP_UP = {
     "role": "user",
     "content": "Time is almost up. Stop and reply with your summary.",
@@ -350,6 +353,20 @@ async def solve(session):
     turn = message.model_dump(exclude_none=True)
     if wrap_up or not message.tool_calls:
       if wrap_up or (message.content and not cut) or nudges == MAX_NUDGES:
+        # Programmatic gate: before the task ends, audit the register.
+        if not wrap_up and not getattr(solve, "_audited", False):
+          solve._audited = True
+          audit_msgs = 0
+          try:
+            hint = await register_audit.audit_register(session, messages)
+          except Exception:
+            hint = None
+          if hint:
+            audit_msgs += 1
+            messages.append(turn)
+            messages.append({"role": "user", "content": hint[:4000]})
+            await session.log("register audit: citations missing from register")
+            continue
         return session.final_message
       nudges, head = nudges + 1, text
       if message.content:  # cut off at the output limit
