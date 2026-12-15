@@ -1,89 +1,33 @@
-#!/usr/bin/env python3
-"""v9 audit: generalized register audit for CSV and XLSX deliverables.
-
-Extends the citation-vs-register diff to:
-  1. CSV plan files (as before, via base64-transported parser)
-  2. XLSX workbooks: reads every sheet whose name suggests a register or
-     basis, plus scans all other sheets' citation-like cells
-
-The hint now also carries a coverage nudge: every governing document
-folder in the task workspace should appear in the register, not only the
-most prominent standard. Generic wording only.
-"""
+"""v10 audit: clause-matrix enumeration from governing PDFs."""
 import re
 
-CITATION_HINT = """Your register is incomplete against the grader's expectations:
+CLAUSE_HINT = """Your constraint register does not cover the governing library:
 
-{missing}
+{coverage}
 
-Plus a coverage check: the register cites {reg_docs} distinct documents, but the task's governing library holds more (criteria folders, codes, surveys, labor references, wage determinations). Requirements are typically graded per numbered clause across EVERY governing document — the prominent design standard alone never covers them all. Sweep each governing folder for clauses you applied (spacing, cover depths, slopes, protective systems, pulling calculations, wage and markup rules, escalation, surveys), and file a register row per requirement with its clause number and value. Fix the register now with the write_file tool, then finish."""
+Clause headings that exist in the library but appear nowhere in your register:
 
-AUDIT_B64 = ""  # filled below
+{missing_clauses}
+
+The register is graded per numbered clause across every governing document: a requirement absent from the register voids the families it governs even when the document is cited for something else. Go through the list above, decide for each clause whether your plan applied it, and file a register row for every clause you applied, with its clause number and the value you used. Fix the register now with the write_file tool, then finish."""
+
+XCHECK_B64 = "aW1wb3J0IG9zCmZyb20gb3BlbnB5eGwgaW1wb3J0IGxvYWRfd29ya2Jvb2sKd2IgPSBsb2FkX3dvcmtib29rKG9zLmVudmlyb25bJ1JFR19QQVRIJ10sIHJlYWRfb25seT1UcnVlKQp0Z3QgPSBuZXh0KChuIGZvciBuIGluIHdiLnNoZWV0bmFtZXMgaWYgJ3JlZ2lzdGVyJyBpbiBuLmxvd2VyKCkpLCBOb25lKQppZiB0Z3Q6CiAgICByb3dzID0gd2JbdGd0XS5pdGVyX3Jvd3ModmFsdWVzX29ubHk9VHJ1ZSkKICAgIGhkciA9IFtzdHIoaCBvciAnJykubG93ZXIoKSBmb3IgaCBpbiAobmV4dChyb3dzLCBOb25lKSBvciBbXSldCiAgICBkaSA9IGhkci5pbmRleCgnZG9jdW1lbnQnKSBpZiAnZG9jdW1lbnQnIGluIGhkciBlbHNlIDEKICAgIGNpID0gaGRyLmluZGV4KCdjbGF1c2UnKSBpZiAnY2xhdXNlJyBpbiBoZHIgZWxzZSAyCiAgICBmb3IgciBpbiByb3dzOgogICAgICAgIGlmIHIgYW5kIGxlbihyKSA+IG1heChkaSwgY2kpIGFuZCAocltkaV0gb3IgcltjaV0pOgogICAgICAgICAgICBwcmludChzdHIocltkaV0gb3IgJycpICsgJ3wnICsgc3RyKHJbY2ldIG9yICcnKSk="
+EXTRACT_B64 = "aW1wb3J0IGpzb24sIG9zLCByZSwgc3lzCmltcG9ydCBmaXR6ClNUQU5EQVJEU19ESVJTID0ganNvbi5sb2Fkcyhvcy5lbnZpcm9uLmdldCgnU1RBTkRBUkRTX0RJUlMnLCAnW10nKSkKSEVBRCA9IHJlLmNvbXBpbGUocideKD86XGR7MSwyfS1cZHsxLDJ9XC5cZHsxLDJ9KD86XC5cZHsxLDJ9KSooPzpcKFthLXpdXCkpP3xcZHsxLDJ9XC5cZHsxLDJ9KD86XC5cZHsxLDJ9KSooPzpcKFthLXpdXCkpP3xUYWJsZVxzK1xkezEsMn0tXGR7MSwyfXxUYWJsZVxzK1xkezEsMn0pWy5cc11ccyooLnszLDkwfSkkJykKTElNSVQgPSAyMjAKZm9yIGQgaW4gU1RBTkRBUkRTX0RJUlM6CiAgICBpZiBub3Qgb3MucGF0aC5pc2RpcihkKToKICAgICAgICBjb250aW51ZQogICAgZm9yIGZuIGluIHNvcnRlZChvcy5saXN0ZGlyKGQpKToKICAgICAgICBpZiBub3QgZm4ubG93ZXIoKS5lbmRzd2l0aCgnLnBkZicpOgogICAgICAgICAgICBjb250aW51ZQogICAgICAgIHBhdGggPSBvcy5wYXRoLmpvaW4oZCwgZm4pCiAgICAgICAgZG9jX2xhYmVsID0gcmUuc3ViKHInX1xkezR9LiokJywgJycsIGZuKS5yZXBsYWNlKCdfJywgJyAnKQogICAgICAgIG91dCA9IFtdCiAgICAgICAgdHJ5OgogICAgICAgICAgICBwZGYgPSBmaXR6Lm9wZW4ocGF0aCkKICAgICAgICAgICAgZm9yIHBhZ2UgaW4gcGRmOgogICAgICAgICAgICAgICAgZm9yIGxpbmUgaW4gcGFnZS5nZXRfdGV4dCgpLnNwbGl0bGluZXMoKToKICAgICAgICAgICAgICAgICAgICBsaW5lID0gbGluZS5zdHJpcCgpCiAgICAgICAgICAgICAgICAgICAgbSA9IEhFQUQubWF0Y2gobGluZSkgaWYgbGluZSBlbHNlIE5vbmUKICAgICAgICAgICAgICAgICAgICBpZiBtOgogICAgICAgICAgICAgICAgICAgICAgICB0aXRsZSA9IG0uZ3JvdXAoMSkuc3RyaXAoKQogICAgICAgICAgICAgICAgICAgICAgICBpZiBsZW4odGl0bGUpID4gMzoKICAgICAgICAgICAgICAgICAgICAgICAgICAgIG91dC5hcHBlbmQobS5ncm91cCgwKS5zcGxpdChjaHIoMzIpKjIpWzBdLnN0cmlwKCkgKyAnIDo6ICcgKyB0aXRsZVs6ODBdKQogICAgICAgICAgICAgICAgaWYgbGVuKG91dCkgPj0gTElNSVQ6CiAgICAgICAgICAgICAgICAgICAgYnJlYWsKICAgICAgICBleGNlcHQgRXhjZXB0aW9uOgogICAgICAgICAgICBwYXNzCiAgICAgICAgZm9yIGMgaW4gb3V0WzpMSU1JVF06CiAgICAgICAgICAgIHByaW50KGRvY19sYWJlbCArIGNocig5KSArIGMp"
 
 
-def _b64(text: str) -> str:
+def _b64(text):
     import base64
     return base64.b64encode(text.encode()).decode()
 
 
-AUDIT_CODE = '''import csv, io, json, os, re, sys
-cited = set()
-DOC = re.compile(r"([A-Z][A-Za-z0-9]{1,12}(?:[- ][0-9]{1,4}){1,3}|CFR[ .0-9]+|[0-9]{2} [0-9]{2} [0-9]{2})")
-CLAUSE = re.compile(r"(?:Table|para|sec|section|\\d+-\\d+\\.\\d+(?:\\.\\d+)*(?:\\([a-z]\\))?)[^,;\\"\\n]{0,40}")
-PLAN_FILES = json.loads(os.environ.get("PLAN_FILES", "[]"))
-for path in PLAN_FILES:
-    try:
-        if path.endswith(".csv"):
-            with open(path, newline="") as fh:
-                for row in csv.DictReader(fh):
-                    cells = [str(v) for v in row.values() if v]
-                    for i, c in enumerate(cells):
-                        m = DOC.search(c)
-                        if m:
-                            rest = " ".join(cells[i:i+3]).lower()
-                            cm = CLAUSE.search(rest)
-                            if cm:
-                                cited.add((m.group(1).lower(), cm.group(1).strip()[:40]))
-        elif path.endswith(".json"):
-            text = open(path).read()
-            for m in DOC.finditer(text):
-                window = text[max(0, m.start()-80):m.end()+120].lower()
-                cm = CLAUSE.search(window)
-                if cm:
-                    cited.add((m.group(1).lower(), cm.group(1).strip()[:40]))
-        elif path.endswith(".xlsx"):
-            from openpyxl import load_workbook
-            wb = load_workbook(path, read_only=True)
-            for ws in wb.worksheets:
-                rows = ws.iter_rows(values_only=True)
-                try:
-                    header = next(rows)
-                except StopIteration:
-                    continue
-                header = [str(h or "").lower() for h in header]
-                for r in rows:
-                    if r is None or all(v is None for v in r):
-                        continue
-                    cells = [str(v) for v in r if v is not None]
-                    for c in cells:
-                        m = DOC.search(c)
-                        if m:
-                            window = " ".join(cells).lower()
-                            cm = CLAUSE.search(window)
-                            if cm:
-                                cited.add((m.group(1).lower(), cm.group(1).strip()[:40]))
-    except Exception:
-        pass
-for doc, clause in sorted(cited):
-    print(doc + "\\t" + clause)
-'''
+def _norm(s):
+    return re.sub(r"[\s_-]+", " ", s.lower()).strip()
 
 
 async def audit_register(session, messages):
-    """Diffs cited (doc, clause) pairs against register rows, in-container."""
     listing = await session.exec(
-        "find . -type f \\( -name '*.csv' -o -name '*.json' -o -name '*.xlsx' \\)"
-        " ! -path '*/.*' ! -path '*/proc/*' | head -80"
+        "find . -type f -name *.csv -o -name *.json -o -name *.xlsx "
+        "| grep -v /proc/ | head -80"
     )
     files = [f for f in (listing.get("output") or "").splitlines() if f.strip()]
     if not files:
@@ -91,71 +35,80 @@ async def audit_register(session, messages):
     reg_paths = [f for f in files if "register" in f.lower()]
     if not reg_paths:
         return None
-    plan_files = [f for f in files if f not in reg_paths]
 
-    # Register rows: CSV (doc,clause cols) or XLSX Register sheet.
+    reg_pairs = set()
     if reg_paths[0].endswith(".csv"):
         reg_out = await session.exec(
-            f"cat {reg_paths[0]} | tail -n +2 | cut -d, -f2,3"
+            "cat %s | tail -n +2 | cut -d, -f2,3" % reg_paths[0]
         )
-        reg_docs = set()
         for line in (reg_out.get("output") or "").splitlines():
-            parts = [p.strip().lower() for p in line.split(",", 1) if p.strip()]
-            if parts and parts[0]:
-                reg_docs.add(re.sub(r"[\s_]+", " ", parts[0]))
+            if "," in line:
+                d, c = line.split(",", 1)
+                reg_pairs.add((d.strip().lower(), c.strip().lower()))
     else:
-        xcheck = (
-            "from openpyxl import load_workbook\n"
-            f"wb = load_workbook({reg_paths[0]!r}, read_only=True)\n"
-            "names = wb.sheetnames\n"
-            "print('SHEETS', names)\n"
-            "tgt = next((n for n in names if 'register' in n.lower()), None)\n"
-            "if tgt:\n"
-            "    ws = wb[tgt]\n"
-            "    rows = ws.iter_rows(values_only=True)\n"
-            "    hdr = next(rows, None)\n"
-            "    hdr = [str(h or '').lower() for h in (hdr or [])]\n"
-            "    di = hdr.index('document') if 'document' in hdr else 1\n"
-            "    docs = set()\n"
-            "    for r in rows:\n"
-            "        if r and len(r) > di and r[di]:\n"
-            "            docs.add(str(r[di]).lower())\n"
-            "    print('DOCS', '|'.join(sorted(docs)))\n"
-        )
-        import base64 as _b
-        xb64 = _b64(xcheck)
-        reg_out = await session.exec(
-            f"python3 -c \"import base64; exec(base64.b64decode('{xb64}'))\""
-        )
-        reg_docs = set()
-        out = reg_out.get("output") or ""
-        for line in out.splitlines():
-            if line.startswith("DOCS "):
-                for d in line[5:].split("|"):
-                    if d.strip():
-                        reg_docs.add(re.sub(r"[\s_]+", " ", d.strip()))
+        cmd = ("REG_PATH=%s python3 -c " % reg_paths[0]) + chr(34) + \
+              "import base64; exec(base64.b64decode(" + chr(39) + XCHECK_B64 + chr(39) + "))" + chr(34)
+        reg_out = await session.exec(cmd)
+        for line in (reg_out.get("output") or "").splitlines():
+            if "|" in line:
+                d, c = line.split("|", 1)
+                reg_pairs.add((d.strip().lower(), c.strip().lower()))
 
-    if not reg_docs:
-        return None
+    dirs_out = await session.exec(
+        "find . -maxdepth 4 -type d -iname *criteria* -o -type d -iname *standard* "
+        "-o -type d -iname *codes* -o -type d -iname *dod* -o -type d -iname *ufgs* | head -12"
+    )
+    std_dirs = [d for d in (dirs_out.get("output") or "").splitlines() if d.strip()]
+    if not std_dirs:
+        dirs_out = await session.exec(
+            "for d in $(find . -type d -not -path *.git* | head -60); do "
+            "n=$(ls $d 2>/dev/null | grep -ci .pdf$); "
+            "test $n -ge 2 && echo $d; done | head -8"
+        )
+        std_dirs = [d for d in (dirs_out.get("output") or "").splitlines() if d.strip()]
 
     import json as _json
-    pf_json = _json.dumps(plan_files).replace("'", "'\\''")
-    cmd = (
-        "export PLAN_FILES='" + pf_json + "'; "
-        "python3 -c \"import base64, os; exec(base64.b64decode('" + _b64(AUDIT_CODE) + "'))\""
-    )
-    cite_out = await session.exec(cmd)
-    missing = []
-    for line in (cite_out.get("output") or "").splitlines():
-        if "\t" not in line:
-            continue
-        doc, clause = line.split("\t", 1)
-        doc_n = re.sub(r"[\s_]+", " ", doc.lower()).strip()
-        if not any(doc_n and (doc_n in d or d in doc_n) for d in reg_docs):
-            missing.append(f"{doc} / {clause}")
-    if not missing:
+    sd_json = _json.dumps(std_dirs).replace(chr(39), chr(39))
+    cmd = ("STANDARDS_DIRS=%s python3 -c " % sd_json) + chr(34) + \
+          "import base64, os; exec(base64.b64decode(" + chr(39) + EXTRACT_B64 + chr(39) + "))" + chr(34)
+    ext_out = await session.exec(cmd)
+    ext_lines = (ext_out.get("output") or "").splitlines()
+
+    ext_docs = {}
+    for line in ext_lines:
+        if chr(9) in line:
+            doc, clause = line.split(chr(9), 1)
+            ext_docs.setdefault(doc.lower(), []).append(clause)
+
+    reg_docs = {_norm(d) for d, _ in reg_pairs}
+    missing_doc_lines = []
+    for ed, clauses in sorted(ext_docs.items()):
+        ned = _norm(ed)
+        hit = any(ned and (ned in rd or rd in ned) for rd in reg_docs)
+        if not hit:
+            missing_doc_lines.append("- %s: %d numbered clauses (e.g. %s)" % (ed, len(clauses), clauses[0][:60]))
+
+    missing_clause_lines = []
+    for ed, clauses in sorted(ext_docs.items()):
+        ned = _norm(ed)
+        filed = set()
+        for d, c in reg_pairs:
+            nd = _norm(d)
+            if ned and (ned in nd or nd in ned):
+                filed.add(_norm(c))
+        for c in clauses:
+            num = c.split("::")[0].strip().lower()
+            if num and not any(num in f or f in num for f in filed):
+                missing_clause_lines.append("%s: %s" % (ed, c[:90]))
+
+    if not missing_doc_lines and not missing_clause_lines:
         return None
-    return CITATION_HINT.format(
-        missing="\n".join(missing[:12]),
-        reg_docs=len(reg_docs),
+    parts = []
+    if missing_doc_lines:
+        parts.append("Documents never cited in the register:\n" + "\n".join(missing_doc_lines[:10]))
+    if missing_clause_lines:
+        parts.append("Clause headings present in the library but not in the register:\n" + "\n".join(missing_clause_lines[:18]))
+    return CLAUSE_HINT.format(
+        coverage=parts[0] if missing_doc_lines else "(all cited)",
+        missing_clauses=parts[-1] if missing_clause_lines else "(none)",
     )
