@@ -1,36 +1,50 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2026-12-13T21:06:23Z",
+  "created": "2026-12-14T12:37:57Z",
   "harness": {
     "name": "minimal",
     "model_api": "openai-compatible/DeepSeek-V4-Flash",
-    "tree": "1c7650d590ec1d55c85aac590c36b4417e2141e8d14a6f53b88003cf2d95462c",
+    "tree": "12b54e93ad8d938552575f5ac4c9d19d9ab44d13d10b4de181300e3a53a963e7",
     "files": {
       ".gitignore": "100644 fda3ba9bfb473fac576abce66431240652b74131",
       "README.md": "100644 16c622341f5fc78a465dc8027803355fee4c27fd",
-      "register_audit.py": "100644 201ca297f7faaa010d06ab0102a7db70bb660bf8",
+      "register_audit.py": "100644 6557c4f2fddfb3312856b5e97b4c93c2369a5aa2",
       "requirements.txt": "100644 13ba6dbe5a230d71da63dd42ee49e86f580056dc",
       "serve.py": "100644 7be0d41ffd508800bc49ccaa9bdc70873e3d413c",
       "serve_v1_backup.py": "100644 6ff3a26363ece6ed6d7a8ed1b3f2113440e27263",
       "submission.yaml": "100644 eeacf2cfffbd8d4e0b50975821ce2d4a69aea58e",
       "taskbridge.py": "100644 26cc3d6cf8dbcaed859731ce9a6881f4ca8bfe40"
     },
-    "commit": "c09f4938d8e2686d52da46f30ce1543e67b6bba6",
+    "commit": "ac029d49e718de50d9e83e03ec823a410c2413ea",
     "dirty": false
   },
   "tasks": {
     "cooling-water-flush-plan": {
-      "run": "minimal-20261213-200451",
-      "trial": "cooling-water-flush-plan__iHpifps",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "run": "minimal-20261214-015554",
+      "trial": "cooling-water-flush-plan__pnoKv7h",
       "ended": "ok",
-      "reward": 0.136111,
-      "tree": "1c7650d590ec1d55c85aac590c36b4417e2141e8d14a6f53b88003cf2d95462c",
+      "reward": 0.202778,
+      "tree": "12b54e93ad8d938552575f5ac4c9d19d9ab44d13d10b4de181300e3a53a963e7",
+      "files": {
+        "filesystem/final_batch4__mechanical_task5_pcw_flush_mop__blind/output/submission.zip": "ab32ef0b07533f3d472bb80dca2695d81c7985a2"
+      },
+      "final_message": "ecde8b4290e91b54326425460eae534b11db85eb",
+      "deleted": [],
+      "skipped": []
+    },
+    "mv-conveyance-study": {
+      "run": "minimal-20261214-110859",
+      "trial": "mv-conveyance-study__7jb8tsL",
+      "ended": "ok",
+      "reward": 0.107768,
+      "tree": "12b54e93ad8d938552575f5ac4c9d19d9ab44d13d10b4de181300e3a53a963e7",
       "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "files": {
-        "filesystem/final_batch4__mechanical_task5_pcw_flush_mop__blind/output/submission.zip": "3edc6a431f972acac60954849ab1b41a5eacf962"
+        "filesystem/final_batch4__electrical_task12_conveyance_study__blind/output/submission.zip": "926b0c5013f9c8015e296751277dd972932ff7d0"
       },
-      "final_message": "993b4cf25d5b3ef150416754042d88d2fbe053a6",
+      "final_message": "fac78c0875f1d93ef22a4d5acdb2fa0886107ee8",
       "deleted": [],
       "skipped": []
     }
