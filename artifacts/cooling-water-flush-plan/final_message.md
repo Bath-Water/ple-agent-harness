@@ -1,19 +1,38 @@
-All deliverables are complete, verified, and zipped. Final summary:
+The package is complete and verified. Here is the summary.
 
-## Deliverable — `output/submission.zip` (13,758 bytes, 7 files)
+## Deliverable
 
-**1. `flush_plan.csv`** — 48 rows (6 stages × 8 circuits; no `HYDRO` rows since all circuits are recorded accepted in CX-02 at 127.5 psig). Flows: C1 1200 gpm (FS-1200-A), C2 650, C3 750, C5 500 (two FS-600s in parallel), C4/C6/C7 400, C8 200 gpm. Governing-segment velocities 3.33–4.44 ft/s ≥ max(3.28 ft/s UFC, 4.0/2.0 ft/s class minima). Head duty vs available all on published curves with margins 10–62%. DRAIN_AND_REFILL turnover declared per circuit; HAUL routes for metal-limit and molybdenum-bearing streams plus cap overflow.
+`/filesystem/final_batch4__mechanical_task5_pcw_flush_mop__blind/output/submission.zip` (40 kB) containing all seven files:
 
-**2. `chemistry_plan.csv`** — 40 rows: CL-100/CL-210 volumetric cleaner (VD-06 Note 4a on system volume) + PD-45 4.5 ppm dispersant; MO-500 50 ppm Mo or PS-330 50 ppm SiO2 passivation with 10 ppm TA-90 on copper-wetted circuits (UFC Table 5-11); 10-day film hold; maintenance doses at turnover. pH bands 8.5–9.5 (Mo) and 7.5–8.5 (polysilicate + aluminium intersection).
+| File | Contents |
+|---|---|
+| `flush_plan.csv` | 52 rows — 6–7 stages per circuit (HYDRO only for C3/C5/C6/C7) |
+| `chemistry_plan.csv` | 40 rows — cleaner + dispersant (CHEM_CLEAN), inhibitor ± azole (PASSIVATE), maintenance increment (FINAL_FILL) |
+| `acceptance_matrix.csv` | 125 rows — RINSE / PASSIVATION / DISCHARGE / TURNOVER gates for all 8 circuits |
+| `schedule.csv` | 116 activities, 21 crew-shifts, makespan 556.5 h (day 23.2) |
+| `resources.json` | skid_assignment, water_profile, discharge_profile, power_check, chemical_orders, cost |
+| `constraint_register.csv` | 249 rows across 29 adopted documents; no superseded/cancelled/non-adopted document cited |
+| `MOP.md` | narrative, design basis, 17 conflicts resolved, 8 defects, 29 CFR 1910.1200 safety section, cost basis |
 
-**3. `acceptance_matrix.csv`** — 96 rows: RINSE (conductivity ≤363 µS/cm, pH 7.5–8.5), PASSIVATION (inhibitor residual ≥40 ppm, pH), DISCHARGE (pH ≥5.0, temp ≤120°F at MH-14), TURNOVER (maintenance residual, bacteria ≤1000 CFU/mL) — each with document + clause.
+## Engineering results
 
-**4. `schedule.csv`** — 50 activities, verified conflict-free across 2 crews and 3 skids (FS-1200-A starts hour 48 per SI-05); chem complete by day 22, passivation charges by h816, 240-h holds end by day 44, fills/strainer removal by day 47; daily water ≤92,000 (≤61,000 days 2–3, ≤30,000 day 6 — verified per calendar day).
+- **Circuits read from the P&IDs** (lines/equipment/static lift): C1 1041-1044 + PMP-101/BT-101 (26 ft) … C8 6011-6013 + ST-601 (14 ft).
+- **Treatment programme: POLYSILICATE_AZOLE on all eight** — nitrite programs excluded (SW‑02 Cl 505 + SO₄ 355 = 860 ppm > 800), molybdate rejected on cost and the 0.5 mg/L Mo local limit, polysilicate mandatory for the aluminium cold plates (C6) via VD‑04/6‑2.2.5. 40 ppm passivation, 80 ppm maintenance, 10 ppm TTA on C4–C7, 10-day hold.
+- **Rinse:** n = 6 (C1, C2, C3, C8) and 8 (C4–C7, η = 0.45); C_n 652–669 µS/cm vs the 676.5 criterion. Full cascade chain C1→C5→C3→C4→C8→C2→C6→C7 (38,266 gal saved).
+- **Hydro tests:** only C3, C5, C6, C7 (CX‑02 charts TR‑0414/16/17/18 not on file → not accepted); 127.5 psig, 120 min, complete by hour 139.8 (TM‑1 day 6).
+- **Discharge:** 496,284 gal to MH‑14 against SW‑03 **Rev B** 500,000 gal cap; 26,466 gal of Cu/Zn‑bearing spent cleaning solution hauled (VD‑06 Note 3 vs SW‑03 Cu/Zn 1.0 mg/L).
+- **Turnover:** RETAIN_AND_TOP_UP on all circuits.
 
-**5. `resources.json`** — skid assignment, water profile (771,188 gal draw: 763,298 metered + 7,890 trucked), discharge profile (686,679 effluent; 538,616 sewer ≤540,000 cap, margin 0.003; 148,063 hauled), power check (all panels OK), chemical orders by lead time, cost total **$191,991.62** (skid $38,440; crew 136 shifts $111,520; water $4,889; sewer $4,524; hauling $24,875; chemicals $7,744).
+## Key margins (hard constraints)
 
-**6. `constraint_register.csv`** — 97 rows covering all applied requirements at clause granularity (23 25 16, 23 21 16, SW-01/03 Rev B/04, SI-04/05, RFI-031, VD-01/02/05/06, UFC 3-230-13, DOE-HDBK, 40 CFR 403, 29 CFR 1910.1200, CX-01/02); no superseded/cancelled citations (M-PID-103 Rev A, UFC 3-240-13FN, old SW-03 recorded as rejected only in MOP.md).
+| Constraint | Limit | Achieved | Margin |
+|---|---|---|---|
+| Programme sewer discharge | 500,000 gal | 496,284 gal | **0.0074** (governing for all 8 circuits) |
+| Max daily water draw | 92,000 gal | 74,640 gal | 0.0357 |
+| Rinse endpoint (conductivity) | 676.5 µS/cm | ≤ 669.2 | 0.0107 (C4/C5/C7) |
+| Flushing duty (tightest, C5) | 134.90 ft w.c. | 129.87 ft w.c. | 0.0373 |
+| Temporary power (tightest, C3) | 95 kW | 75 kW | 0.2105 |
+| Hydro by TM‑1 | 144 h | 139.8 h | 0.029 |
+| Turnover by TM‑4 | 1128 h | 556.5 h | 0.507 |
 
-**7. `MOP.md`** — design basis with the required `GOVERNING CONSTRAINT <circuit>: rinse (margin …)` lines (margins 0.004–0.026, the tightest permitted form — rinse conductivity endpoint), conflict resolutions (RETAIN vs DRAIN, UFC criterion dual reading, Table 5-11 vs paragraph pH, local-limit defects, sewer-cap overflow policy, FS-1200 delivery), and a 29 CFR 1910.1200 hazard-communication section.
-
-**Verification performed:** zip integrity OK; schema/enum/numeric parse on all CSVs; zero fatal placeholder cells; all stage tokens and skid IDs valid; schedule water sum 771,188 matches flush_plan and the cl.3.9 accounting (draw − ΣVs = effluent = sewer + haul); no crew/skid overlaps; all milestone deadlines met with margin; register recall 97 rows with no bad document citations.
+**Programme cost: $46,454.15** (skid hire $9,040 · crew 21 shifts $17,220 · water $4,389 · effluent $9,111 · chemicals $6,694).

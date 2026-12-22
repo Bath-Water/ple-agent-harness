@@ -13,8 +13,7 @@
 # limitations under the License.
 
 name: minimal
-model_api: openai-compatible/DeepSeek-V4-Flash
-model_base_url: https://developer.amd.com.cn/radeon/api/v1
+model_api: google-cloud/glm-5.2
 install: >-
   uv venv --python 3.12 /opt/harness/venv
   && uv pip install --python /opt/harness/venv/bin/python -r {src}/requirements.txt
